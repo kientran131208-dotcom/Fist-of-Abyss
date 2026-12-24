@@ -10,7 +10,13 @@ if (!motionReduced) {
     sparkLayer.append(spark);
   }
 }
-Promise.all([$("#insteps"),$("#cadence"),$("#sentinels"),...relicVFX,...wildSheets,...dynastySheets,$("#dynastyIcons"),$("#wildHalls"),$("#wildRelics"),$("#dojorun0"),$("#dojorun1"),$("#dojorun2"),$("#dojorun3"),$("#dojorun4"),$("#dojokataA"),$("#dojokataB"),$("#dojokataC"),$("#dojolegends"),gearSheet,castSheet,halls,$("#terrain"),$("#awaken"),$("#celestials"),$("#wildGuardians"),$("#cataclysm"),$("#relics"),foeAtlas,evolvedArt,rivalAtlas,strideAtlas,$("#bossShears"),$("#bossWeapons"),$("#bossImpacts"),$("#spellAtlas"),$("#echoCoins"),$("#realmCoins"),$("#realmLand"),$("#fxSheet"),$("#realms0"),$("#realms1"),$("#realms2"),$("#realms3"),$("#realms4"),$("#ultraBursts"),$("#ultraBeasts"),$("#arsenal")].map(asset=>asset.decode())).then(()=>{
+const startupImages=[$("#insteps"),$("#cadence"),$("#sentinels"),...relicVFX,...wildSheets,...dynastySheets,$("#dynastyIcons"),$("#wildHalls"),$("#wildRelics"),$("#dojorun0"),$("#dojorun1"),$("#dojorun2"),$("#dojorun3"),$("#dojorun4"),$("#dojokataA"),$("#dojokataB"),$("#dojokataC"),$("#dojolegends"),gearSheet,castSheet,halls,$("#terrain"),$("#awaken"),$("#celestials"),$("#wildGuardians"),$("#cataclysm"),$("#relics"),foeAtlas,evolvedArt,rivalAtlas,strideAtlas,$("#bossShears"),$("#bossWeapons"),$("#bossImpacts"),$("#spellAtlas"),$("#echoCoins"),$("#realmCoins"),$("#realmLand"),$("#fxSheet"),$("#realms0"),$("#realms1"),$("#realms2"),$("#realms3"),$("#realms4"),$("#ultraBursts"),$("#ultraBeasts"),$("#arsenal")];
+let decodedImages=0;
+Promise.all(startupImages.map(async asset=>{
+  await asset.decode();
+  const percent=Math.floor(++decodedImages*100/startupImages.length);
+  if($("#begin").disabled)setLabel($("#begin"),"Loading "+percent+"%");
+})).then(()=>{
   cacheFrames($("#terrain"),terrainFrames);
   cacheFrames(gearSheet,itemFrames);
   cacheFrames(castSheet,castFrames);

@@ -1,5 +1,7 @@
 # Fist of Abyss
 
+**[Play in your browser](https://kientran131208-dotcom.github.io/Fist-of-Abyss/)** · Keyboard and touch controls · No installation required
+
 An offline, top-down pixel-art roguelike. Choose one of six martial artists, equip a different glove on each hand and chain attacks to fill the Rage meter. Your school and glove combination determine how you finish the fight.
 
 ![First wave in the Volcano dungeon](docs/combat.jpg)
@@ -44,6 +46,10 @@ npm test
 The build generates the shared app entry point in `Game/index.html` and the standalone game in `dist/Fist-of-Abyss.html`. Edit the scripts, HTML templates, styles and animation data in `src/`. The file `src/scripts.txt` sets the script load order. Art assets live in `Game/`.
 
 The tests use Chrome through Playwright. Set `CHROME_PATH` to a local Chromium executable if needed. The suite checks desktop and touch navigation, Home and Resume, dungeon progression, purchases, checkpoints and victory.
+
+## GitHub Pages
+
+The [Pages workflow](.github/workflows/pages.yml) builds the game and publishes the contents of `Game/` when game files change on `main`. You can also run it manually from the Actions tab. The first visit downloads about 62 MB of art.
 
 ## Native projects
 
