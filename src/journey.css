@@ -1,0 +1,132 @@
+.inJourney .legend{gap:3px}
+#voyageHud.journeyHud{border-color:#9a764f;background:linear-gradient(90deg,#51301c,#231830 72%);gap:4px;padding:7px}
+#voyageHud.journeyHud b{color:#ffe0a2}
+#voyageHud.journeyHud span{color:#f4dfff}
+#realmDialog.journey{width:min(764px,94vw);background:#141125;--inset:clamp(14px,2vw,22px);outline-offset:-5px}
+#journeyBanner{isolation:isolate;position:relative;display:flex;align-items:center;min-height:158px;background:#120f24;border-bottom:2px solid #856243;overflow:hidden}
+#journeyBanner>canvas{position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelated;z-index:-2}
+#journeyBanner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0e0a21fd,#140d24df 38%,#150b260e 77%),linear-gradient(0deg,#11071b77,transparent 58%);z-index:-1}
+.journeyHeading{padding:22px var(--inset);max-width:65%;text-shadow:0 2px 4px #11081d}
+.journey .realmKicker{color:var(--accent);letter-spacing:.075em}
+.journey #realmTitle{color:#fff0c6;line-height:1.04;font-size:clamp(30px,4vw,45px);margin:6px 0}
+.journey p{font:500 14px/1.48 system-ui,sans-serif;color:#e4dff4;margin:0}
+.journey .realmClose{right:12px;top:12px;background:#0e0a21e6;height:32px;width:32px;z-index:2}
+#journeyContent{padding:var(--inset);display:grid;gap:15px}
+.inheritance,.journeyLog{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inheritance .sealRow{display:grid;position:relative;grid-template-columns:96px 1fr;padding:17px 12px 16px;gap:12px;text-align:left;align-items:center;min-width:0;background:linear-gradient(130deg,color-mix(in srgb,var(--tone) 13%,#161127),#1a162e)}
+.inheritance .sealRow canvas{width:100%;max-width:none;aspect-ratio:1/1}
+.inheritance .sealRow strong{padding-right:16px}
+.inheritance .sealRow kbd{position:absolute;top:6px;right:7px;color:#ffe6be;font-size:12px}
+.inheritance .sealRow[aria-pressed=true]{border-color:var(--tone);box-shadow:inset 0 -4px var(--tone),0 0 13px color-mix(in srgb,var(--tone) 23%,transparent);background:color-mix(in srgb,var(--tone) 20%,#171329)}
+.journeyKit{display:flex;align-items:stretch;justify-content:space-evenly;padding:10px 0;gap:8px;background:#0c0b1d;border:1px solid #403650}
+.journeyKit>span{display:flex;align-items:center;gap:6px;font:700 18px/1.06 var(--display);color:#ffedcd}
+.journeyKit small{display:block;font-size:14px;color:var(--tint);margin-bottom:3px}
+.journeyKit canvas{width:43px;height:43px;image-rendering:pixelated}
+.journey p.journeyNote,.journey .priceNote{text-align:center;color:#dbcee5;font-size:13px}
+#journeyActions{display:flex;justify-content:center;gap:10px;border-top:1px solid #594160;background:#110e20;padding:14px var(--inset) 18px}
+#journeyActions button{flex:1;font:800 23px/1.14 var(--display);padding:10px 14px;border:2px solid #b78d63;box-shadow:inset 0 -4px #08031a40,0 3px #070510;color:#f9ecdd}
+#journeyActions .primary{color:#341423;background:linear-gradient(#ffde83,#ffa842);border-color:#fff0a5}
+#journeyActions .sacrifice{color:#ffe4ec;background:linear-gradient(#80304b,#52182e);border-color:#de7288}
+#journeyActions button:disabled{opacity:.46;filter:saturate(.4)}
+#journeyActions button:enabled:is(:hover,:focus-visible){filter:brightness(1.14);outline:2px solid #fff6d9;outline-offset:1px}
+#journeyActions small{display:block;margin-top:5px;font:650 13px/1.3 system-ui,sans-serif}
+.stageTrack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stageTrack>span{display:grid;align-content:space-between;gap:5px;text-align:center;color:#b1a4c3;font:700 18px/1.08 var(--display);background:#211932;border:1px solid #4d405c;padding:9px}
+.stageTrack small{font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.stageTrack .done{color:var(--tone)}
+.stageTrack .here{border-color:var(--tone);background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 24%,#17132c),#161025);color:#fff6d8}
+.stageTrack .here small{color:var(--tone)}
+.stageTrack>span>span{display:flex;gap:3px;margin-top:4px}
+.stageTrack i{flex:1;font:700 14px/1.4 var(--display);background:#120f22;border-bottom:2px solid #534560;color:#a49ab2}
+.stageTrack i.past{color:var(--tone);border-color:var(--tone)}
+.stageTrack i.active{color:#120d20;background:var(--tone);border-color:#fff5d5}
+.journeyLog>p,.journeyLog>h3{grid-column:1/-1}
+.journeyLog h3{margin:4px 0 0;color:#ffc97b;font:800 18px var(--display);text-transform:uppercase;letter-spacing:.04em}
+.journeyLog .sealRow{display:flex;padding:10px;gap:10px;min-width:0}
+.journeyLog .sealRow canvas{width:60px;max-width:22%;image-rendering:pixelated}
+.journeyLog .sealRow strong{font-size:20px}
+.journeyLog .sealRow b{font-size:15px}
+#realmDialog.offering{width:min(460px,93vw);text-align:center}
+.offeringHead{position:relative;padding:22px 26px 16px;background:radial-gradient(ellipse at 50% 5%,color-mix(in srgb,var(--accent) 23%,transparent),transparent 70%),#141128}
+.offeringArt{margin:auto auto 15px;width:112px;height:112px;background:#151025;border:2px solid #d5a55e;outline:1px solid #ffe5a96b;outline-offset:5px;border-radius:50%;box-shadow:0 0 28px color-mix(in srgb,var(--accent) 33%,transparent);display:grid;place-items:center}
+.offeringArt canvas{width:98px;image-rendering:pixelated}
+.offeringDetail{margin:0 20px 18px;padding:11px;border:1px solid #514462;background:#221c38;font:500 13px/1.45 system-ui;color:#ecdff9}
+.offering #journeyActions{padding-bottom:12px}
+.offering .priceNote{padding:0 12px 17px;background:#110e20;font-size:12px}
+@media(max-width:680px){
+  #journeyBanner{min-height:128px}
+  #journeyBanner>canvas{width:640px;left:auto;right:-96px}
+  .journeyHeading{padding:16px 12px;max-width:67%}
+  .journey .realmKicker{font-size:13px;letter-spacing:0}
+  .journey p,.journey p.journeyNote{font-size:12px}
+  .journey .realmClose{top:6px;right:6px;width:27px;height:27px}
+  .inheritance,.journeyLog{grid-template-columns:1fr;gap:8px}
+  .inheritance .sealRow{grid-template-columns:68px 1fr;padding:9px;gap:10px}
+  #journeyContent{gap:10px;padding:12px}
+  .journeyKit{gap:3px;padding:6px}
+  .journeyKit>span{flex:1;flex-direction:column;text-align:center;font-size:15px}
+  .journeyKit small{font-size:12px}
+  .journeyKit canvas{width:28px;height:28px}
+  #journeyActions button{font-size:19px;padding:11px 6px}
+  .stageTrack{gap:3px}
+  .stageTrack>span{font-size:15px;padding:5px 3px}.stageTrack small{font-size:11px}
+}
+@media(max-height:570px){
+  #journeyBanner{min-height:95px}
+  .journeyHeading{padding:12px 18px}
+  .journey #realmTitle{font-size:26px}
+  .offeringArt{width:58px;height:58px}
+  .offeringArt canvas{width:50px}
+  .offeringHead{padding:16px 18px 9px}
+  .offeringDetail{padding:6px;margin-bottom:8px}
+  #journeyActions{padding:9px 12px 12px}
+}
+.journey button{-webkit-tap-highlight-color:transparent}
+.pickup #openChest{white-space:nowrap}
+.journey:has(.journeyLog) #journeyActions,.journey:has(.inheritance) #journeyActions{position:sticky;bottom:0;z-index:2}
+@media(min-width:560px) and (max-height:480px){
+  #realmDialog.journey:has(.inheritance){width:min(800px,96vw);max-width:96vw}
+  .journey:has(.inheritance) #journeyBanner{min-height:72px}
+  .journey:has(.inheritance) #journeyBanner>canvas{height:126px;top:-28px;right:0;width:100%}
+  .journey:has(.inheritance) .journeyHeading{padding:7px 14px;max-width:75%}
+  .journey:has(.inheritance) .realmKicker{font-size:13px}
+  .journey:has(.inheritance) #realmTitle{font-size:25px;margin:2px 0}
+  .journey:has(.inheritance) .journeyHeading p{font-size:11px}
+  .journey:has(.inheritance) #journeyContent{padding:8px 12px;gap:7px}
+  .inheritance{grid-template-columns:1fr 1fr;gap:8px}
+  .inheritance .sealRow{grid-template-columns:54px 1fr;padding:8px;gap:9px}
+  .inheritance .sealRow span{gap:3px}
+  .inheritance .sealRow strong{font-size:19px}
+  .inheritance .sealRow small,.journey p.journeyNote{font-size:11px}
+  .inheritance .sealRow b{font-size:14px}
+  .journey:has(.inheritance) .journeyKit{padding:4px}
+  .journey:has(.inheritance) .journeyKit>span{flex-direction:row;justify-content:center;font-size:14px}
+  .journey:has(.inheritance) .journeyKit small{font-size:11px}
+  .journey:has(.inheritance) .journeyKit canvas{width:28px;height:28px}
+  .journey:has(.inheritance) #journeyActions{padding:6px 12px 9px}
+  #nextStage{font-size:19px!important;padding:7px!important}
+}
+.inheritance.supportChoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.supportChoices button.sealRow{grid-template-columns:1fr;align-content:start;text-align:center;gap:10px;padding:16px 12px 20px}
+.supportChoices button.sealRow canvas{width:82px;justify-self:center}
+.supportChoices button.sealRow strong{padding:0}
+.supportChoices button.sealRow b{text-transform:uppercase;letter-spacing:.08em}
+@media(pointer:coarse){.inheritance kbd{display:none}}
+@media(max-width:680px) and (min-height:481px),(max-width:559px){
+  .inheritance.supportChoices{grid-template-columns:1fr}
+  .supportChoices button.sealRow{grid-template-columns:62px 1fr;text-align:left;padding:10px 12px}
+  .supportChoices button.sealRow canvas{width:58px}
+}
+@media(max-height:480px) and (min-width:560px){
+  .supportChoices button.sealRow{gap:4px;padding:7px 8px 10px}
+  .supportChoices button.sealRow canvas{width:44px}
+  .supportChoices button.sealRow b{font-size:12px}
+  #realmDialog.offering{width:min(610px,93vw)}
+  .offeringHead{padding:13px 44px 12px 106px;text-align:left;min-height:101px}
+  .offeringArt{position:absolute;left:21px;top:50%;transform:translateY(-50%);margin:0;width:68px;height:68px}
+  .offeringArt canvas{width:62px}
+  .offeringHead p,.offeringDetail{font-size:12px}
+  .offering #journeyActions{padding:7px 12px 9px}
+  .offering #journeyActions button{padding:6px;font-size:19px}
+  .offering .priceNote{padding-bottom:9px}
+}

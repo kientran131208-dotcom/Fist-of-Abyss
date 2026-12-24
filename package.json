@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "playwright-core": "^1.66.1"
+  },
+  "name": "fist-of-abyss",
+  "private": true,
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/home.cjs && node tests/home.cjs touch && node tests/chapters.cjs"
+  }
+}

@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121317">
+<title>Fist of the Abyss</title>
+<style>
+/* FONT */
+:root{color-scheme:dark;--ink:#121317;--panel:#191b20;--edge:#2d2f36;--text:#f1eee6;--dim:#a5a4ae;--muted:#777984;--fire:#ff9a56;--mint:#8addbc;--mono:"SFMono-Regular",Consolas,monospace;--display:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-width:300px;min-height:100vh;color:var(--text);font-family:system-ui,sans-serif;background:radial-gradient(ellipse at 47% 0%,#222027 0%,#14151a 57%,#101115 100%);overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #fff2bc;outline-offset:3px}
+button:disabled{cursor:default}
+.frame{width:min(1264px,100% - 88px);margin:auto}
+header{border-bottom:1px solid #2d2b32;background:#131418bf}
+header .frame{height:65px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pixel{display:block;width:30px;height:30px;image-rendering:pixelated}
+.utility{display:flex;align-items:center;gap:7px;border:1px solid #393841;background:#1d1e24;padding:0 11px;height:34px;color:#c5c3cb;font:650 12px/1 system-ui,sans-serif}
+.utility:hover,.utility[aria-pressed=true]{border-color:#88624c;color:#ffb079}
+.utility canvas{width:14px;height:14px}
+.utility:disabled{opacity:.5}
+h1{font:800 clamp(38px,6.2vw,81px)/.87 var(--display);text-transform:uppercase;letter-spacing:-.025em;margin:0 0 8px}
+.map-panel .panel-heading{margin-bottom:7px}
+#minimap{display:block;width:100%;height:98px;object-fit:contain;background:#151c24;border:1px solid #2b363f;image-rendering:pixelated}
+.map-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:7px 0 0;color:#c0b8bb;font-size:11px}
+.map-caption span:first-child{color:#ffbc91;font-weight:650}
+.pickup{position:absolute;z-index:2;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 14px);display:flex;align-items:center;gap:7px;padding:6px 8px;background:#1c1d26f2;border:1px solid #8c6953;box-shadow:0 4px 16px #0d1019ba}
+.pickup[hidden]{display:none}
+.pickup-name{font:750 18px/1 var(--display);text-transform:uppercase;color:#ffdbb8;margin-right:3px}
+.pickup button{border:1px solid #685848;background:#3b302c;padding:4px 6px;font:650 12px/1 system-ui,sans-serif;white-space:nowrap;touch-action:manipulation}
+.pickup button:disabled{opacity:.45}
+.pickup button:not(:disabled):hover{border-color:#f7a16d;background:#543a2c}
+.pickup kbd{margin-right:3px}
+.section-title{font:700 17px/1 var(--display);text-transform:uppercase;letter-spacing:.1em}
+.health-track{height:7px;background:#353039;position:relative;overflow:hidden}
+.health-track::after{position:absolute;inset:0;content:"";background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#1b1c22 calc(10% - 2px) 10%);pointer-events:none}
+.health-fill{height:100%;background:linear-gradient(90deg,#e15b4d,#ff9b63);transition:width .15s}
+.stage{position:relative;isolation:isolate;background:#191a23;overflow:hidden}
+#arena{display:block;width:100%;aspect-ratio:5/3;image-rendering:pixelated;touch-action:none}
+.stage::after{content:"";pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 36px #0b0c13aa;z-index:1}
+.overlay{position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding:12px;background:radial-gradient(ellipse at 50% 50%,#0e0c12b0,#10101736 76%)}
+.overlay[hidden]{display:none}
+.dialog{position:relative;width:min(345px,100%);padding:23px 22px 20px;text-align:center;background:#1a191eeb;border:1px solid #82604d;box-shadow:0 12px 32px #0b0a10cc,inset 0 0 24px #100e13;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.dialog::before{content:"";position:absolute;top:0;left:0;width:41px;height:2px;background:var(--fire)}
+.dialog h2{font:800 37px/.95 var(--display);margin:10px 0 7px;text-transform:uppercase}
+.dialog p{font-size:12px;color:#c0b9bd;line-height:1.5;margin:0 0 16px}
+.cta{min-height:43px;border:1px solid #ffbe83;border-bottom:3px solid #9c5230;background:var(--fire);padding:0 22px;color:#221710;font:800 21px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 0 18px #ff914427}
+.cta:hover{background:#ffc08d}
+.cta:active{transform:translateY(1px)}
+.quiet{margin-top:10px;background:none;border:0;border-bottom:1px solid #70646b;color:#ded5da;padding:2px 0;font-size:12px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;border-bottom:1px solid #32313b;padding-bottom:9px;margin:0 0 9px}
+.panel-heading .section-title{margin:0}
+.glove{--glove:#77d6c0;display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"icon name key" "icon desc desc";gap:2px 8px;align-items:center;padding:8px;margin-bottom:6px;border:1px solid #323c3e;background:linear-gradient(100deg,#263234,#20242a 62%)}
+.glove[data-type=launch]{--glove:#ffaa73;border-color:#4b3935;background:linear-gradient(100deg,#3d2e29,#262228 62%)}
+.glove[data-type=frost]{--glove:#aadfff;border-color:#344a57;background:linear-gradient(100deg,#283849,#222930 62%)}
+.glove[data-type=ember]{--glove:#ff9366;border-color:#503834;background:linear-gradient(100deg,#472e2a,#2b2428 62%)}
+.glove[data-type=quake]{--glove:#c3c3e8;border-color:#474156;background:linear-gradient(100deg,#3c364c,#252632 62%)}
+.glove[data-type=spark]{--glove:#f4d17e;border-color:#4c422f;background:linear-gradient(100deg,#3b3527,#29262b 62%)}
+.glove .glove-icon{grid-area:icon;display:grid;place-items:center;width:36px;height:36px;border:1px solid color-mix(in srgb,var(--glove) 34%,#2a2d31);background:#161b22;color:var(--glove)}
+.glove-icon canvas{width:30px;height:30px}
+.glove .glove-name{grid-area:name;color:var(--glove);font:750 20px/.95 var(--display);text-transform:uppercase;min-width:0}
+.glove kbd{grid-area:key}
+.glove .glove-desc{grid-area:desc;color:#c0bdc5;font-size:11px;line-height:1.32}
+kbd{display:inline-grid;place-items:center;min-width:21px;height:20px;padding:0 4px;border:1px solid #4b4a56;border-bottom-width:2px;background:#25252e;color:#eee8e6;border-radius:3px;font:700 10px/1 var(--mono);white-space:nowrap}
+.combo-note{border-left:2px solid #c5875b;margin:10px 0 0;padding:1px 0 1px 8px;color:#c0bac0;font-size:11px;line-height:1.45}
+.combo-note strong{color:#f4c19d}
+.controls{display:grid;gap:7px}
+.control-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#ccc7cc}
+.control-row span:last-child{display:flex;gap:3px}
+@media(pointer:coarse),(max-width:650px){.desktop-hint{display:none}}
+[hidden]{display:none!important}
+:root{--panel:#13162a;--edge:#34334c;--text:#fff4dd;--dim:#bcbacf;--fire:#ffb557;--mint:#80f3db;--world:#ffb557}
+body{background:radial-gradient(ellipse at 46% 25%,color-mix(in srgb,var(--world) 12%,#111024),#090a15 83%)}
+body.title-screen{background:#070c19}
+.title-screen main{display:none}
+.title-screen header{position:absolute;top:0;right:0;z-index:5;background:none;border:none;width:auto}
+.title-screen header .frame{height:auto;width:auto;margin:24px}
+#titleScreen{position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;width:100%;height:100svh;min-height:360px}
+#cover{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:55% 40%}
+#titleScreen::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#05091d72,transparent 60%),linear-gradient(0deg,#05071877,transparent 22%)}
+#titleMenu{width:min(42vw,75vh);text-align:center;margin-left:4.5vw;transform:translateY(2%)}
+#titleMenu h1{display:block;font:800 min(9.8vw,17.5vh)/1.02 var(--display);letter-spacing:-.026em;transform:skew(-10deg) rotate(-4deg);margin:0 0 min(4.7vw,8vh);filter:drop-shadow(0 .045em #551724) drop-shadow(0 .044em #090818) drop-shadow(0 .06em .08em #090818b8)}
+#titleMenu h1 span{position:relative;display:block;white-space:nowrap;color:#fff6d6;-webkit-text-stroke:.006em currentColor}
+#titleMenu h1 span:last-child{font-size:1.12em;color:#ffb338;letter-spacing:-.035em;text-shadow:0 .03em #f87325;margin-top:.025em}
+#titleMenu h1 span::before{content:attr(data-shadow);position:absolute;inset:0;z-index:-1;-webkit-text-stroke:.065em #171027}
+#begin,#help{display:flex;align-items:center;justify-content:center;gap:.75em;margin-inline:auto;border-radius:0;position:relative;min-width:min(22vw,39vh);font:800 min(2.25vw,4vh)/1 var(--display);letter-spacing:.055em;text-transform:uppercase;transition:transform .12s;cursor:pointer}
+#begin{min-height:min(5.05vw,8.8vh);padding:.35em 1em;background:linear-gradient(#ffe98c 0 6%,#ffca4e 7% 44%,#ffae32 46% 88%,#f37525 89%);color:#341123;border:3px solid #ffec8e;box-shadow:0 4px #ae3420,0 0 0 5px #310f23,0 6px 0 5px #150a1c,0 12px 35px #ee5b254d;transform:skew(-7deg)}
+#begin::before,#begin::after{content:"";width:6px;height:6px;background:#a4421f;transform:rotate(45deg);position:absolute;top:45%}
+#begin::before{left:5%}
+#begin::after{right:5%}
+#begin:hover,#begin:focus-visible{filter:brightness(1.12);transform:translateY(-3px) skew(-7deg)}
+#help{margin-top:min(2vw,3.4vh);min-height:min(3.8vw,6.7vh);font-size:min(1.65vw,3vh);color:#fff7dd;border:2px solid #afa4bd;background:#0c1024df;box-shadow:0 3px #050718,inset 0 0 0 3px #191b37;transform:skew(-7deg)}
+#help:hover{color:#ffe499;border-color:#ffca62}
+.keyhint{font:600 12px/1.5 system-ui;letter-spacing:.03em;color:#d4d8eb;margin:20px auto 0;text-shadow:0 1px 4px #000}
+.sparks{pointer-events:none;position:absolute;inset:0;z-index:-1}
+.sparks i{width:3px;height:3px;display:block;position:absolute;bottom:-20px;background:#ffc052;box-shadow:0 0 7px #fc4604;animation:float linear infinite}
+@keyframes float{0%{transform:translate(0,0)}70%{opacity:.9}100%{transform:translate(11vw,-100vh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sparks{display:none}}
+#guide{width:min(460px,95vw);padding:24px;color:var(--text);background:#13162cf7;border:2px solid #d79750;box-shadow:0 16px 80px #030416}
+#guide::backdrop{background:#07071caa}
+#guide h2{font:800 36px/1 var(--display);margin:0 0 17px;text-transform:uppercase;color:#ffc65b}
+#guide p{font-size:14px;line-height:1.55;color:#e0dbea}
+#guide .control-row{margin-bottom:8px;font-size:14px}
+#guide .cta{width:100%}
+header{background:#0f1020c9;border-color:#31334b}
+header .frame{height:61px}
+.utility{background:#11152bd9;border-color:#494c68;color:#f4eeff;height:36px;box-shadow:inset 0 -3px #0f0c23}
+.utility[aria-pressed=true]{border-color:#ffce7699;color:#ffe1a0}
+.utility[aria-pressed=false] canvas{opacity:.4}
+.health-track{height:9px;background:#3c253e}
+.health-fill{background:linear-gradient(#ffb695 0 23%,#ff5755 23% 72%,#d42e4f 73%)}
+.panel{background:linear-gradient(135deg,#191b32,#131427);box-shadow:0 6px 16px #070a142e}
+.panel-heading{border-color:#343552}
+#minimap{height:110px;background:#101629;border-color:#2f3953}
+#explored{font:700 13px var(--mono);color:#c8c7dd}
+#worldName{color:var(--world);font-size:20px}
+.legend{display:flex;justify-content:space-around;gap:6px;padding-top:7px;color:#cec9df;font-size:11px}
+.legend b{color:#ffe161;margin-right:2px}
+.legend span:nth-child(2) b{color:#69f8ca}
+.legend span:nth-child(3) b{color:#ff5369}
+.map-caption{font-size:12px}
+.glove{grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"icon name key" "icon grade grade" "desc desc desc";gap:4px 8px;padding:9px;border-left:3px solid var(--rarity)!important}
+.glove .glove-icon{width:50px;height:50px;background:#100e21}
+.glove .glove-name{font-size:21px;white-space:normal}
+.glove .glove-icon canvas{width:48px;height:48px}
+.glove .glove-desc{font-size:12px;line-height:1.4}
+.grade{grid-area:grade;color:var(--rarity);font-weight:650;font-size:11px}
+.combo-note{font-size:12px;color:#e8daee}
+.pickup{padding:8px 12px;background:#101125f5;border-color:var(--loot);max-width:97%;z-index:3}
+.pickup.top{bottom:auto;top:12px}
+.pickup-name{color:var(--loot);display:block;line-height:1.15;white-space:normal}
+#lootEffect{font-size:11px;color:#d8d5e9;display:block;margin-top:3px}
+#equipButtons{display:flex;gap:6px}
+.pickup button{min-height:34px}
+#bossBar{display:block;padding:4px 12px 8px;background:#18132b;border-top:1px solid #472c46}
+#bossBar>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#bossName{font:700 18px var(--display);text-transform:uppercase;color:var(--world)}
+#bossSkill{font-size:12px;font-weight:700;color:#ffe9bd}
+.boss-track{height:5px;background:#402137;margin-top:4px}
+#bossLife{height:100%;background:linear-gradient(to right,#df396a,var(--world))}
+.overlay{background:#07091ea6;z-index:4}
+.dialog{background:#131329f7;border-color:var(--world)}
+.dialog h2{line-height:1.1;margin-top:3px}
+.dialog .cta,#guide .cta{background:#ffbe4e;color:#2f1024;border-color:#ffe988;border-bottom-color:#c76130}
+@media(max-width:800px){
+  #worldName{font-size:17px}.map-caption{flex-wrap:wrap;gap:4px;font-size:11px}
+  .legend{font-size:10px;flex-wrap:wrap}
+  #minimap{height:98px}.pickup{padding:5px 6px}.pickup button{font-size:11px}.pickup-name{font-size:16px}
+  #lootEffect{font-size:10px}
+}
+@media(max-width:540px){
+  .title-screen header .frame{margin:12px}
+  .pickup{width:max-content;flex-direction:column;gap:3px;text-align:center;max-width:calc(100% - 8px);bottom:3px}
+  .pickup.top{top:3px}.pickup button{min-height:28px;padding:2px 8px}
+  .legend{justify-content:start}.panel-heading{gap:3px}
+}
+@media(max-aspect-ratio: 1/1){
+  #cover{object-position:77% center;height:72%;mask-image:linear-gradient(#000 65%,transparent)}
+  #titleScreen{align-items:end;justify-content:center;min-height:520px}
+  #titleMenu{width:95%;margin:0 0 7svh;transform:none}
+  #titleMenu h1{font-size:min(19vw,11vh);margin-bottom:5.8vh}
+  #begin{font-size:clamp(21px,3vh,32px);min-height:6.4vh;min-width:min(75vw,340px)}
+  #help{font-size:clamp(18px,2.6vh,28px);min-width:min(75vw,340px);min-height:5.6vh;margin-top:2.6vh}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .title-screen header .frame{margin:10px}
+  #begin,#help{font-size:18px;min-width:180px}
+  #help{font-size:16px;min-height:32px}
+}
+
+
+#sideButtons{display:flex;align-items:stretch;justify-content:center;gap:10px;margin:min(2vw,3.4vh) auto 0}
+#sideButtons button{display:block;min-width:min(11.5vw,21vh);margin:0;position:relative;cursor:pointer;min-height:min(3.8vw,6.7vh);font:800 min(1.65vw,3vh)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:#fff7dd;border:2px solid #afa4bd;background:#0c1024df;box-shadow:0 3px #050718,inset 0 0 0 3px #191b37;transform:skew(-7deg)}
+#sideButtons #practice{border-color:#69e4d1;color:#9dfff3;background:#111e2df5}
+#sideButtons button:hover,#sideButtons #practice:hover{color:#ffdf72;border-color:#ffbf60;transform:skew(-7deg) translateY(-2px)}
+#sparring button{cursor:pointer;border:1px solid #403b59;color:#eee7fb;font:700 15px/1.1 var(--display);background:#1a1932;padding:5px}
+#sparring #endDrill{color:#ffc865;border-color:#ab7142}
+#sparring .hands{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#sparring button:hover,#sparring button[aria-pressed=true]{background:#233d47;color:#80ffe1;border-color:#63f5df}
+#sparring .practiceGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:7px 0}
+#sparring .practiceGrid button{position:relative;min-width:0;padding:0}
+#sparring .practiceGrid canvas{display:block;width:100%}
+#sparring .practiceGrid button::after{content:attr(data-equipped);position:absolute;bottom:0;right:1px;font:900 10px monospace;color:white;text-shadow:2px 1px #101019,-1px -1px #14142a}
+#sparringName{display:block;font-size:12px;color:#d7cde4;margin-bottom:5px}
+#sparring #nextDrill{width:100%}
+#sparring #phaseDrill{width:100%;margin-top:4px;color:#ffdd98;border-color:#995b48;background:linear-gradient(90deg,#441c2d,#302042)}
+#sparring #phaseDrill:hover{border-color:#ffbc72;color:#fff5d3}
+#sparring #phaseDrill:disabled{opacity:.62}
+.boss-track{position:relative}
+.boss-track::after{content:"";position:absolute;left:50%;width:2px;inset-block:-2px;background:#fff0af;box-shadow:0 0 4px #30112f}
+#bossBar.second #bossName{color:var(--evolved)}
+#bossBar.second #bossLife{background:linear-gradient(90deg,var(--evolved),#fff1a5)}
+#bossBar.second .boss-track::after{display:none}
+#bossSkill{text-align:right}
+@media(max-width:680px){#sparring .practiceGrid{grid-template-columns:repeat(4,1fr)}#sparring #endDrill{font-size:12px}#sparring .panel-heading{flex-wrap:wrap}#sparring button{font-size:13px}}
+@media(max-aspect-ratio:1/1){#sideButtons{margin-top:2.6vh}#sideButtons button{font-size:clamp(17px,2.4vh,25px);min-width:min(36vw,166px);min-height:5.6vh}}
+@media(max-height:500px) and (orientation:landscape){#sideButtons button{font-size:15px;min-width:96px;min-height:32px}}
+.overlay{overflow-y:auto}
+.dialog{max-height:100%;overflow:auto}
+@media(max-width:600px){
+  .dialog .quiet{margin-top:5px}
+  .dialog p{margin-bottom:5px}
+  .dialog{padding:8px}
+}
+:root{--lead:#72eed2;--follow:#ff9d3f}
+#rageBar{position:relative;overflow:hidden}
+#rageAmount{position:absolute;left:0;top:0;height:100%;width:0;background:linear-gradient(#ffffff60 0 20%,transparent 25% 75%,#21022655 80%),linear-gradient(90deg,var(--lead),var(--follow));box-shadow:inset -2px 0 white;transition:width .12s}
+#finishTitle{pointer-events:none;position:absolute;top:2%;left:50%;transform:translateX(-50%);min-width:55%;padding:4px 5% 7px;display:flex;align-items:center;justify-content:center;gap:13px;background:linear-gradient(90deg,transparent,#120925f0 20% 80%,transparent);text-align:center;z-index:2;animation:seal .21s ease-out}
+#technique{font-size:12px;line-height:1.35;color:#ffdd85}
+#sparring #fillDrill{margin-top:6px;width:100%;border-color:#a56736;color:#ffdb83;background:#39232b}
+#sparring #fillDrill:disabled{opacity:.58}
+#finishTitle[hidden]{display:none}
+#finishTitle:not([hidden]){width:1px;height:1px;min-width:0;overflow:hidden;clip-path:inset(50%);padding:0;animation:none}
+#guardTrack{height:3px;margin-top:3px;background:#101021}
+#stagger{height:100%;background:#ffd061;transition:width .08s linear}
+#guardTrack:has(.braced){background:#503673}
+#stagger.braced{background:#ba97ff}
+#stagger.broken{background:#78ffe4;box-shadow:0 0 7px #1dffd8}
+#learned{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}
+#learned::before{content:"Boons";font:700 16px/1.6 var(--display);color:#ffd183;margin-right:.4em}
+#learned span{display:flex;align-items:center;gap:3px;background:#100e24;border:1px solid color-mix(in srgb,var(--tint) 35%,#222);color:var(--tint);padding:3px 5px;font:700 14px var(--display)}
+#learned canvas{width:18px}
+#guide{max-height:90svh;overflow:auto}
+@media(max-width:600px){
+ #learned span{font-size:12px}
+}
+#titleMenu h1{margin-bottom:min(3.8vw,6vh)}
+#pickPatron,#spiritWidget,#shrine{--tint:#52f9c5;--deep:color-mix(in srgb,var(--tint) 13%,#100d24);--rim:color-mix(in srgb,var(--tint) 54%,#211d3b)}
+#pickPatron{display:flex;position:relative;align-items:center;justify-content:space-between;gap:12px;width:max-content;min-width:min(23vw,41vh);padding:0 11px 0 3px;margin:0 auto min(1.65vw,2.8vh);background:linear-gradient(115deg,var(--deep),#0a0c20 74%);font:700 clamp(14px,1.33vw,21px)/1.05 var(--display);color:#d5d3ed;text-transform:uppercase;border:1px solid var(--rim);box-shadow:0 0 0 3px #06091db3,0 3px #080d20;transform:skew(-7deg)}
+#pickPatron canvas{width:clamp(32px,6.8svh,62px);margin:-4px 0;transform:skew(7deg)}
+#pickPatron:hover,#pickPatron:focus-visible{border-color:var(--tint);background:var(--deep)}
+#spiritWidget{display:flex;align-items:center;background:linear-gradient(98deg,var(--deep),#13112a 61%);border-bottom:1px solid #38314c}
+#viewPatron,#callPatron{display:flex;align-items:center;gap:9px;padding:2px 14px;background:none;border:0;font:700 16px/1.08 var(--display);color:#dfdcef}
+#viewPatron{flex:1;min-width:0;text-align:left;min-height:40px}
+#viewPatron canvas{width:36px}
+#viewPatron strong,#callPatron{color:var(--tint);font:800 17px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+#viewPatron:hover,#callPatron:hover{background:#ffffff08}
+#viewPatron:hover kbd,#callPatron:hover kbd{background:var(--tint);color:#17162b}
+#patronGauge{width:clamp(52px,10vw,136px);height:9px;transform:skew(-15deg);border:1px solid var(--rim);background:repeating-linear-gradient(to right,transparent 0 calc(100% / var(--pips) - 3px),#121025 calc(100% / var(--pips) - 3px) calc(100% / var(--pips))),linear-gradient(to right,var(--tint) var(--full),#070616 var(--full))}
+#callPatron{display:none;padding:5px 14px;border-left:1px solid var(--rim);font-size:15px}
+#callPatron:disabled{opacity:.5}
+.practicing #callPatron{display:flex}
+#shrine{width:min(850px,95vw);max-width:95vw;max-height:96svh;overflow:auto;padding:22px;color:#fff4df;background:linear-gradient(133deg,#211b36 0%,#100f24 35%,var(--deep));border:2px solid #b5844e;box-shadow:0 0 0 4px #130c20,0 8px 56px #060615, inset 0 0 22px #0004;overscroll-behavior:contain}
+#shrine::backdrop{background:#06041bd1;backdrop-filter:blur(5px)}
+.shrineHead,.shrineFoot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shrineHead{border-bottom:1px solid #55455c;padding-bottom:13px;margin-bottom:16px}
+#shrineTitle{font:800 35px/1.08 var(--display);margin:0 0 4px;color:#ffcf66;text-transform:uppercase;transform:skew(-6deg)}
+#shrineNote{margin:0;font-size:13px;color:#e7e2f7}
+#shrineClose{border:1px solid #554a67;background:#151328;font:24px/1 system-ui;width:36px;height:36px;padding:0 0 4px;flex-shrink:0}
+.shrineBook{display:grid;grid-template-columns:1.18fr 1fr;gap:18px}
+#patronGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#patronGrid button{display:flex;position:relative;align-items:center;justify-content:center;flex-direction:column;gap:1px;padding:3px 3px 8px;min-height:0;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--tint) 16%,#0d0b1c),#0c0d20 78%);border:1px solid #44405e;font:800 17px/1.1 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#eee6fb}
+#patronGrid button[aria-pressed=true]{border:1px solid var(--tint);box-shadow:inset 0 0 20px color-mix(in srgb,var(--tint) 21%,transparent),inset 0 -3px var(--tint);color:var(--tint)}
+#patronGrid button[aria-pressed=true]::after{content:"";position:absolute;right:9px;top:9px;width:8px;height:8px;background:var(--tint);transform:rotate(45deg);box-shadow:0 0 10px var(--tint)}
+#patronGrid button:hover{border-color:var(--tint);color:var(--tint)}
+#patronGrid button:focus-visible{outline-width:1px;outline-offset:1px}
+#patronGrid canvas{display:block;width:min(100%,13svh,115px);aspect-ratio:1;filter:drop-shadow(0 3px 2px #090719)}
+#patronPreview{display:flex;flex-direction:column;background:radial-gradient(circle at 50% 24%,color-mix(in srgb,var(--tint) 23%,#121126),#0e0c21 62%);border:1px solid var(--rim)}
+.patronHero{display:grid;place-items:center;overflow:hidden;position:relative;flex:1;min-height:135px}
+.patronHero canvas{position:absolute;max-height:100%;max-width:100%;object-fit:contain}
+#sealWheel{opacity:.36;mix-blend-mode:screen}
+#patronArt{filter:drop-shadow(0 7px 2px #0b0517aa)}
+@media(prefers-reduced-motion:no-preference){#sealWheel{animation:rotateSeal 32s linear infinite}}
+@keyframes rotateSeal{to{transform:rotate(360deg)}}
+#patronText{padding:10px 18px 16px}
+#patronType{font:700 15px/1.1 var(--display);color:#fff2b9;letter-spacing:.08em;text-transform:uppercase;white-space:pre}
+#patronName{font:800 clamp(24px,3vw,31px)/1.1 var(--display);color:var(--tint);margin:4px 0 12px}
+#patronText p{font:500 14px/1.45 system-ui,sans-serif;color:#e3e1f5;margin:7px 0 0}
+#patronText #patronRule{color:white;font-weight:700;border-top:1px solid var(--rim);padding-top:10px}
+.shrineFoot{margin-top:16px}
+.shrineFoot button{padding:10px 22px;min-height:44px;font:800 19px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;border:1px solid #776587;background:#221d37}
+#patronAccept{margin-left:auto;color:#2e1022;background:linear-gradient(#ffdd70,#ffa32a);border:1px solid #fff0a2;box-shadow:inset 0 -3px #d36823;min-width:195px}
+.shrineFoot button:hover,#shrineClose:hover{filter:brightness(1.22);border-color:#fff2b1}
+@media(max-aspect-ratio:1/1){
+ #titleMenu{margin-bottom:5svh}
+ #titleMenu h1{margin-bottom:3.8svh}
+ #pickPatron{min-width:min(75vw,340px);font-size:17px;margin-bottom:2.8svh;gap:5px}
+ #pickPatron canvas{width:clamp(37px,6.5svh,52px)}
+}
+@media(max-width:720px),(max-height:620px){
+ #shrine{padding:13px}
+ .shrineHead{margin-bottom:10px;padding-bottom:9px}
+ #shrineTitle{font-size:26px}
+ #shrineNote{font-size:12px}
+ #patronGrid{gap:6px}
+ #patronGrid button{font-size:15px}
+ #patronText{padding:7px 12px 12px}
+ #patronText p{font-size:13px;line-height:1.35}
+ #patronName{font-size:23px;margin:4px 0}
+ .shrineFoot{margin-top:10px;gap:6px}
+ .shrineFoot button{font-size:16px;padding:8px 11px;min-height:40px}
+ #patronAccept{min-width:0}
+ .shrineBook{gap:10px}
+ #viewPatron,#callPatron{padding:2px 7px;gap:6px;font-size:13px}
+ #viewPatron strong{font-size:14px}
+ #viewPatron canvas{width:27px}
+ #viewPatron{min-height:32px}
+ #patronGauge{width:11%;height:7px}
+ #patronCue{flex:1}
+ #spiritWidget kbd{height:18px;min-width:17px;font-size:10px;padding:0 2px}
+}
+@media(max-width:660px){
+ .shrineBook{grid-template-columns:1fr}
+ #patronGrid canvas{width:min(18vw,9.5svh,76px)}
+ #patronPreview{display:grid;grid-template-columns:min(28vw,125px) 1fr}
+ #patronType{font-size:13px}
+ #patronText{padding-left:3px}
+ #patronText #patronRule{padding-top:6px}
+ #spiritWidget kbd{display:none}
+}
+@media(max-width:359px){
+ #pickPatron{font-size:14px}
+ #patronPreview{grid-template-columns:24vw 1fr}
+ #patronName{font-size:19px}
+ #patronText p{font-size:12px}
+ #viewPatron,#callPatron{padding-inline:4px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #pickPatron{font-size:13px;gap:5px;min-width:194px;margin-bottom:13px}
+ #pickPatron canvas{width:31px}
+ .keyhint{display:none}
+ #patronGrid canvas{width:14svh}
+ #patronPreview{display:grid;grid-template-columns:min(10vw,100px) 1fr}
+ #patronText{padding-left:2px}
+ #patronText p{font-size:12px}
+ #patronName{font-size:20px}
+ #shrine{padding:9px}
+ .shrineHead{margin-bottom:5px;padding-bottom:4px}
+ #shrineTitle{font-size:22px}
+ .shrineFoot{margin-top:6px}
+ .shrineFoot button{min-height:32px;padding:5px 10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #patronGrid canvas{width:13svh}
+ #patronGrid button{padding:1px 3px 6px}
+}
+@media(max-width:660px){
+ #callPatron{min-width:43px;justify-content:center;min-height:33px}
+}
+#pickPatron{--tint:#70ffe4;gap:10px}
+#pickPatron canvas{margin-left:4px}
+#shrineNote{line-height:1.4}
+#petChoices button{white-space:nowrap}
+#patronGrid button[data-current=true]::before{position:absolute;left:3px;top:3px;content:'Bonded';color:var(--tint);background:#120e26eb;font:700 12px var(--display);padding:2px 4px}
+@media(max-width:610px){
+ #petChoices #patronAccept{grid-column:1/-1;width:100%}
+ #petChoices button{padding-inline:5px;font-size:15px}
+ #patronGrid canvas{width:min(17vw,8.6svh,76px)}
+ #shrineNote{font-size:11.5px}
+ #patronGrid button[data-current=true]::before{font-size:10px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #shrineNote{font-size:11px}
+ #petChoices button{font-size:14px}
+}
+/* HUNT */
+/* DOJO */
+/* REALM */
+/* JOURNEY */
+/* BATTLE HUD */
+</style>
+</head>
+<body class="title-screen">
+<section id="titleScreen" aria-label="Main menu">
+  <img id="cover" alt="" src="cover.webp"><canvas id="heroCover" width="504" height="504" hidden aria-hidden="true"></canvas>
+  <div class="sparks" aria-hidden="true"></div>
+  <div id="titleMenu">
+    <h1><span data-shadow="FIST OF">Fist of</span> <span data-shadow="THE ABYSS">the Abyss</span></h1>
+    <div id="loadout">
+      <button id="pickHero" disabled><canvas width="96" height="96" aria-hidden="true"></canvas><span><small>Choose fighter</small><strong>Muay Thai</strong></span><kbd>C</kbd></button>
+      <button id="pickPatron" disabled><canvas width="108" height="108" aria-hidden="true"></canvas><span><small>Companion</small><strong>Spirit Codex</strong></span></button>
+    </div>
+    <div id="paths">
+      <button id="begin" title="Four Realms · 4 realms with 3 stages each. Choose a boon after stage 2 and fight a boss in stage 3." disabled>Four Realms</button>
+      <button id="realmButton" disabled><canvas width="96" height="96" aria-hidden="true"></canvas>Three Realms</button>
+    </div>
+    <div id="sideButtons"><button id="practice" disabled>Training</button><button id="help">How to Play</button></div>
+    <p class="keyhint desktop-hint">Enter · Four Realms　 T · Three Realms</p>
+  </div>
+</section>
+<dialog id="realmDialog" aria-labelledby="realmTitle"></dialog>
+<dialog id="shrine" aria-labelledby="shrineTitle" aria-describedby="shrineNote">
+  <div class="shrineHead">
+    <div><h2 id="shrineTitle">Spirit Codex</h2><p id="shrineNote"></p></div>
+    <button id="shrineClose" aria-label="Close">×</button>
+  </div>
+  <div class="shrineBook">
+    <div id="patronGrid" role="group" aria-label="Spirit"></div>
+    <div id="patronPreview">
+      <div class="patronHero"><canvas id="sealWheel" width="288" height="288"></canvas><canvas id="patronArt" width="224" height="224"></canvas></div>
+      <div id="patronText" aria-live="polite">
+        <div id="patronType"></div>
+        <h3 id="patronName"></h3>
+        <p id="patronRule"></p><p id="patronEffect"></p>
+      </div>
+    </div>
+  </div>
+  <div id="petChoices" class="shrineFoot"><button id="patronAccept">Back</button></div>
+</dialog>
+<dialog id="huntBook" aria-labelledby="huntHeading"></dialog>
+<!-- DOJO -->
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">How to Play</h2>
+  <p class="touchSteps">Drag the left stick to move. Tap a glove to attack, the arrow to dodge, or the school icon to use your skill. Tap the flaming fist at full Rage to unleash your ultimate.</p>
+  <p><strong>Four Realms</strong> · Each run takes you through 4 of the 9 realms in random order. Each realm has 3 stages. Explore 5–6 rooms per stage, including a shop and a Vault. Battle rooms have two waves. The first room has 5 enemies per wave and no elites. Later waves can have up to 8 enemies. Glowing rings mark where the second wave will appear. Clear both waves to open the doors and collect loot.</p>
+  <p><strong>Changing stages</strong> · Find the » gate at the end of stages 1 and 2. Touch it or press F to advance. Choose a boon after stage 2. Stage 3 adds a boss room marked ! beyond the regular rooms, shop and Vault. Defeat the boss and choose a Soul Seal to enter the next realm. Keep your gloves, gold, Rage, spirit and boons. The game saves at the start of each stage. Defeat ends the run.</p>
+  <p><strong>Vault ◆</strong> · Press F to open a chest for a Rare or better glove, gold and potions. The final Four Realms chest guarantees a Legendary glove. At the shop, choose a hand and pay with gold or HP.</p>
+  <p><strong>Three Realms</strong> · Choose the order of the original 3 realms. Each has 3 stages. Pick a boon after stage 2 and a Soul Seal after the boss. Asura adds more enemies and reduces healing.</p>
+  <div id="guideKeys"></div>
+  <p><b>Fighters</b> · Press C before a run to choose from six fighters. In a dungeon, C shows each school’s moves. In Training, press C to switch fighters and practice with the same gloves.</p>
+  <p><b>Combos</b> · Each fighter has two three-hit combos. Land a hit with J or K and press the next key within 1.35 seconds. Missing or taking damage breaks your combo.</p>
+  <p><b>School skill</b> · Press L to use your unique skill. It recharges in 6–8 seconds and costs no Rage.</p>
+  <p>Land hits to build Rage. Alternate hands to fill it faster. At 100%, press R or tap the Rage bar to combine your gloves. Each fighter closes in with a unique sequence, triggering three glove effects in time with the hits. Draw enemies together to hit the whole group. Walls and pillars block shockwaves. You regain control where you land. Rage carries over between rooms and glove swaps.</p>
+  <p><b>Spirit</b> · Approach either statue in the Vault and tap it or select Bond to recruit that spirit. Prices start at 25 gold and rise by 3 per realm. For your first bond, you can sacrifice 20 max HP for the rest of the run. You can bond once per stage. In later stages, keep your spirit or pay gold to switch.</p>
+  <p>Spirits follow you and use their skills automatically. Check the Spirit Codex for each trigger. Ultimate hits do not count.</p>
+  <p>In Training, press B to switch spirits for free and G to try their skills. Training spirits stay in the arena.</p>
+  <p><b>Pursuit</b> · After launching an enemy or knocking one into a wall, press J or K when prompted to chase. Some combos let you follow up with the same glove. A perfect dodge slows time. Strike immediately to call a clone.</p>
+  <p><b>Guard break</b> · Switch hands or counter to fill the gold bar below the boss’s HP. A guard break stuns the boss and makes it take 35% more damage. Reach rank S or higher to reduce attack cooldowns by 20%.</p>
+  <p><b>Boons</b> · In the Hall of Boons after stage 2 of each realm, choose one of three manuals or blessings. Tap a card or press 1, 2 or 3, then confirm. Boons stack for the rest of the run.</p>
+  <p>In Training, open the Bestiary to face a regular enemy, an elite or any of the 27 bosses. Tap a boss’s Soul Seal to equip it and tap again to remove it. Pick a hand, then a glove. Choose Combo Drill to summon a dummy. Resetting it refreshes your L skill. Choose Fill Rage and press R to try your ultimate. Q and E cycle gloves. N changes opponents. Launch an enemy with Phoenix and hit them in midair for 35% extra damage.</p>
+  <p><b>Twin Strike</b> · Land a hit, then hit with the glowing hand within 1.35 seconds. You can switch targets. Each pair of hits triggers once and costs no Rage. Missing or taking damage breaks the sequence. Fire Drake then Ice freezes a group. Reverse the order to scatter burning shards. Your fighter follows up with two school strikes. Dodge to cancel. Even with matching gloves, changing the opening hand changes the move. Open Inventory (I) or Training to see both combos.</p>
+  <p><b>Elites</b> · Wave 2 may include one of two elites unique to the realm. Each has two moves and a gold HP bar. Defeating an elite has a 55% chance to drop an extra Rare or better glove. Clear the room to collect it.</p>
+  <p><b>Phase II bosses</b> · Pick an opening move and phase in the Bestiary. Bosses chain up to two moves in phase I and three in phase II. Perfect dodges and counters interrupt combos. Strike from the side or behind as the boss steps into the next move. Change direction once the boss locks on. When a gold edge flashes, click or tap the arena or press J or K to counter and earn a realm bonus. Dodge other attacks or interrupt them during openings. Pillars block movement and shots, but heavy charges can break them. At half HP the boss transforms and gains three new moves. An active ultimate finishes first. Excess damage carries over, leaving at least 1 HP. Each realm cycles through all three bosses in random order before reshuffling. Choose Try Phase II in Training to see the awakened form.</p>
+  <p><b>Hunting traps</b> · In Four Realms, hunting traps first appear in the boss room of realm 1. Watch the floor during wave 2 in realm 2. Starting in stage 3 of that realm, traps can hunt you from the first wave. Twin Saws targets two lanes in succession. Fire Trail plants mines at your last position. For Soul Snare, dash through the shrinking ring of spikes before the center explodes.</p>
+  <p><b>Retaliation</b> · Bosses that survive your ultimate retaliate with a realm trap. After a guard break the boss resists 75% of guard damage for 2.5 seconds. The bar turns purple during this time. Below 25% HP, bosses attack faster.</p>
+  <p><b>Healing</b> · In Four Realms, clearing a battle room restores 10 HP in the first stage, falling to 4 HP in the final stage. Entering a new realm also restores HP. Asura only restores 10 HP between realms. Boons, gloves and spirits still heal as usual.</p>
+  <p><b>Terrain</b> · Red lines lock onto your last position. Dash across them or lure enemies into them. Ice Rift launches spikes in both directions, Fire Tide sweeps a row and Void Cross strikes two lanes in succession. Both boss phases have traps. Lure bosses into them to build guard damage.</p>
+  <p>Punch or dash into a pillar with a glowing core to blast nearby enemies. Round floor traps trigger when the red ring fills. Traps switch off once you clear the room. Training has no traps.</p>
+  <p>Stand near a glove and choose a hand. Your old glove drops in its place. The percentage on each card compares damage to a Common glove. Use Q or E at the shop to equip a glove and pay immediately.</p>
+  <p>Dodge through an attack to give your next punch 50% extra damage. Alternate Ice and Fire Drake to trigger a steam blast.</p>
+  <button class="cta" id="guideClose">Got it</button>
+</dialog>
+<header id="titleAudio"><div class="frame"><button id="sound" class="utility" aria-pressed="true" title="Toggle sound"><canvas class="pixel" data-icon="sound" width="16" height="16" aria-hidden="true"></canvas><span>Sound</span></button></div></header>
+<main id="gameScreen">
+  <section class="machine" aria-label="Dungeon room">
+    <div class="stage">
+      <canvas id="arena" width="900" height="540" aria-label="Top-down 2D pixel dungeon">Your browser needs Canvas support to play.</canvas>
+    </div>
+    <div id="battleHUD">
+      <div class="vitals">
+        <button id="viewHero" aria-haspopup="dialog"><canvas width="96" height="96" aria-hidden="true"></canvas><span><strong></strong></span><kbd>C</kbd></button>
+        <div class="meters">
+          <div class="health-track" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div class="health-fill" id="health"></div>
+            <canvas aria-hidden="true" class="glyph" data-glyph="heart" width="16" height="16"></canvas>
+            <output id="hp">100 / 100</output>
+          </div>
+          <button id="rage" type="button" aria-disabled="true">
+          <span class="nLabel"><canvas class="glyph" data-glyph="flame" width="16" height="16"></canvas><span id="rageNumber">0%</span></span>
+        <span id="rageBar" role="progressbar" aria-label="Rage" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span id="rageAmount"></span></span>
+        <span id="rageName"></span>
+        <span id="rageAction"><span id="ragePrompt">Build Rage</span><kbd>R</kbd></span>
+      </button>
+          <div class="counts">
+            <canvas class="glyph" data-glyph="coin" width="16" height="16"></canvas><output id="coins" aria-label="Gold">0</output>
+            <canvas class="glyph" data-glyph="foe" width="16" height="16"></canvas><output id="foes" aria-label="Enemies left">0</output><output id="waveBadge" hidden></output>
+          </div>
+        </div>
+      </div>
+      <button id="regionFlag" title="Journey · T"><span></span><strong></strong></button>
+      <section id="bossBar" hidden>
+        <div><strong id="bossName"></strong><span id="bossSkill"></span></div>
+        <div class="boss-track"><div id="bossLife"></div></div>
+        <div id="guardTrack" title="Fill the gold bar to break guard. Purple means the boss resists guard damage."><div id="stagger"></div></div>
+      </section>
+      
+      <div class="utilityCorner">
+        <button id="mapToggle" data-page="routePage" title="Map · M" aria-label="Dungeon map" aria-haspopup="dialog">
+          <canvas width="124" height="76" aria-hidden="true"></canvas>
+        </button>
+        <button id="practiceToggle" data-page="sparring" title="Training · M">Training <kbd>M</kbd></button>
+        <button id="pause" class="utility" disabled title="Pause · Esc"><canvas class="pixel" data-icon="pause" width="16" height="16" aria-hidden="true"></canvas><span>Pause</span></button>
+      </div>
+      <div class="tools">
+        <button id="bag" data-page="gearPage" aria-label="Inventory" aria-haspopup="dialog" title="Inventory · I">
+          <canvas class="glyph" data-glyph="bag" width="16" height="16"></canvas><kbd>I</kbd>
+        </button>
+        <div id="spiritWidget"><button id="viewPatron"><canvas width="96" height="96" aria-hidden="true"></canvas><strong></strong><span id="patronGauge"></span><kbd>B</kbd></button></div>
+      </div>
+      <div id="stick" role="group" aria-label="Movement stick">
+        <i></i><i></i><i></i><i></i><span></span>
+      </div>
+      <div class="combatKeys" aria-label="Moves">
+        <button class="combatKey" data-hold="Space" title="Dodge · Space" aria-label="Dodge">
+          <canvas class="glyph" data-glyph="dash" width="16" height="16"></canvas><kbd>Space</kbd><b id="dash"></b>
+        </button>
+        <button class="combatKey" id="attackLeft" data-hold="KeyJ" aria-label="Left glove">
+          <canvas data-icon="hook" width="64" height="64"></canvas><kbd>J</kbd>
+        </button>
+        <button class="combatKey" id="attackRight" data-hold="KeyK" aria-label="Right glove">
+          <canvas data-icon="launch" width="64" height="64"></canvas><kbd>K</kbd>
+        </button>
+        <button class="combatKey" id="schoolSkill"><canvas width="72" height="72"></canvas><kbd>L</kbd><span></span><b></b></button>
+        <button class="combatKey" id="touchUltimate" title="Ultimate · R"><canvas width="72" height="72"></canvas><kbd>R</kbd></button>
+      </div>
+      <div id="streak" hidden><b></b><span></span><i></i><small id="linkCaption" hidden></small></div>
+      <div id="combatHints">
+        <div id="trapAlert" hidden></div>
+        <div id="chainAlert" hidden></div>
+        <small id="fighterCue" hidden></small>
+        <div id="flashNote" aria-hidden="true" hidden></div>
+      </div>
+      <div id="boons" hidden></div>
+      <div id="status" role="status"></div>
+    </div>
+    <div id="bossCue" hidden><span></span></div>
+        <div id="finishTitle" aria-atomic="true" hidden>
+          <canvas id="leftSeal" width="64" height="64" data-icon="hook"></canvas>
+          <div><strong id="finishName"></strong><span id="finishStep"></span></div>
+          <canvas id="rightSeal" width="64" height="64" data-icon="launch"></canvas>
+        </div>
+        
+    <div class="pickup" id="pickup" hidden>
+          <div><span class="pickup-name" id="lootName"></span><span id="lootEffect"></span></div>
+          <button id="openChest" hidden><kbd>F</kbd> <span id="interactLabel">Open chest</span></button>
+          <div id="equipButtons">
+            <button data-equip="left" aria-label="Equip on left hand"><kbd>Q</kbd> <span>Left hand</span></button>
+            <button data-equip="right" aria-label="Equip on right hand"><kbd>E</kbd> <span>Right hand</span></button>
+          </div>
+        </div>
+    <div class="overlay" id="overlay" hidden>
+          <div class="dialog" id="dialog" role="group" aria-label="Run menu"></div>
+        </div>
+        
+  </section>
+</main>
+<dialog id="pack" aria-label="Gear and controls">
+  <nav id="packTabs">
+    <button data-tab="gearPage">Inventory</button>
+    <button data-tab="routePage">Map</button>
+    <button data-tab="sparring">Training</button>
+    <button data-tab="keysPage">Controls</button>
+    <button id="packClose" aria-label="Close">×</button>
+  </nav>
+  <div class="packContent">
+    <section class="panel" id="gearPage">
+        <div class="gearPair">
+        <div class="glove" id="leftGlove" data-type="hook">
+          <span class="glove-icon" aria-hidden="true"><canvas class="pixel" data-icon="hook" width="64" height="64"></canvas></span>
+          <strong class="glove-name">Hook Glove</strong><kbd>J</kbd><span class="grade"></span><span class="glove-desc">Pull enemies into punching range.</span>
+        </div>
+        <div class="glove" id="rightGlove" data-type="launch">
+          <span class="glove-icon" aria-hidden="true"><canvas class="pixel" data-icon="launch" width="64" height="64"></canvas></span>
+          <strong class="glove-name">Spring Glove</strong><kbd>K</kbd><span class="grade"></span><span class="glove-desc">Knock enemies into walls or each other.</span>
+        </div>
+        </div>
+        <div id="linkBook" class="linkBook"></div>
+        <h3 id="ultPair"></h3><div id="fusionForm"><kbd>R</kbd><strong id="superTitle"></strong><small id="superSteps"></small></div>
+        <div id="technique"></div>
+        
+        <div id="packPet"><b></b><span id="patronCue"></span></div>
+        <div id="learned" hidden aria-label="Active boons"></div>
+      </section>
+      
+    <section class="panel map-panel" id="routePage">
+        <div class="panel-heading"><h2 id="worldName" class="section-title"></h2><output id="explored" aria-label="Rooms explored"></output></div>
+        <canvas id="minimap" width="148" height="67" role="img" aria-label="Room layout"></canvas>
+        <div class="legend"><span><b>■</b>You</span><span><b>$</b>Shop</span><span><b>◆</b>Chest &amp; statues</span><span id="gateLegend"><b>!</b><i>Boss</i></span></div>
+        <button id="voyageHud" hidden aria-label="View Three Realms journey"></button>
+        <div class="map-caption"><span id="roomName">Dungeon Gate</span><output id="time" aria-label="Time">00:00</output><span id="roomState">Doors open</span></div>
+      </section>
+      
+    <section id="sparring" class="panel" hidden>
+        <div class="panel-heading"><h2 class="section-title">Training</h2><button id="endDrill">Enter dungeon ↗</button></div>
+        <div class="linkPick"><b>Quick test</b>
+          <select id="linkLead" aria-label="Left glove"></select><span aria-hidden="true">+</span>
+          <select id="linkChoices" aria-label="Right glove"></select>
+        </div>
+        <div class="training-grid"><div><div class="hands"><button data-hand="left">Left hand</button><button data-hand="right">Right hand</button></div>
+        <div class="practiceGrid"></div>
+        <div id="linkDrill" class="linkBook"></div>
+        </div><div class="training-actions"><span id="sparringName"></span><button id="trialSeal" hidden></button>
+        <button id="fillDrill">Fill Rage</button>
+        <button id="putTarget">Combo Drill</button>
+        <div id="targetKeys" hidden></div>
+        <div class="huntRow"><button id="pickRival">Bestiary</button><button id="nextDrill">Next · N</button></div>
+        <button id="phaseDrill">Try Phase II</button>
+        <button id="callPatron">Try spirit <kbd>G</kbd></button>
+        </div></div>
+      </section>
+      
+    <section id="keysPage" class="panel">
+      <p class="touchSteps">Drag the left stick to move. Tap a glove to attack or the arrow to dodge. Your school skill recharges over time. At full Rage, tap the flaming fist to unleash your ultimate.</p>
+      <div class="controls">
+          <div class="control-row"><span>Move</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>↑↓←→</kbd></span></div>
+          <div class="control-row"><span>Left / right attack</span><span><kbd>J</kbd><kbd>K</kbd></span></div>
+          <div class="control-row"><span>Equip left / right</span><span><kbd>Q</kbd><kbd>E</kbd></span></div>
+          <div class="control-row"><span>Open chest / Use gate</span><span><kbd>F</kbd></span></div>
+          <div class="control-row"><span>Dodge</span><span><kbd>Space</kbd></span></div>
+          <div class="control-row"><span>School skill</span><kbd>L</kbd></div>
+          <div class="control-row"><span>Dual-glove ultimate</span><kbd>R</kbd></div>
+          <div class="control-row"><span>Fighters and schools</span><kbd>C</kbd></div>
+          <div class="control-row"><span>Try spirits in Training</span><kbd>B</kbd></div>
+          <div class="control-row"><span>Inventory</span><kbd>I</kbd></div>
+          <div class="control-row"><span>Map / Training</span><kbd>M</kbd></div>
+          <div class="control-row"><span>Journey</span><kbd>T</kbd></div>
+          <div class="control-row"><span>Pause</span><span><kbd>Esc</kbd></span></div>
+        </div>
+      <button id="packHelp">How to Play</button>
+    </section>
+  </div>
+</dialog>
+<template id="homeAction">
+  <div class="runActions">
+    <button data-action="home">
+      <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M7 1h2v2h2v2h2v2h2v2h-3V8h-2V6H9V5H7v1H6v2H4v1H1V7h2V5h2V3h2zM3 10h2V9h2V7h2v2h2v1h2v5H9v-4H7v4H3z"/>
+      </svg>Home
+    </button>
+  </div>
+</template>
+<template id="pauseTools">
+  <div class="pauseTools">
+    <button data-page="gearPage">Inventory</button>
+    <button data-page="keysPage">Controls</button>
+  </div>
+  <div class="changeRun">
+    <button data-action="start">New run</button>
+    <button data-action="practice">Training</button>
+    <button data-action="realm">Three Realms</button>
+  </div>
+</template>
+<div hidden>
+  <img id="dojorun0" src="dojorun0.webp" alt="">
+  <img id="dojorun1" src="dojorun1.webp" alt="">
+  <img id="dojorun2" src="dojorun2.webp" alt="">
+  <img id="dojorun3" src="dojorun3.webp" alt="">
+  <img id="dojorun4" src="dojorun4.webp" alt="">
+  <img id="dojokataA" src="dojokataA.webp" alt="">
+  <img id="dojokataB" src="dojokataB.webp" alt="">
+  <img id="dojokataC" src="dojokataC.webp" alt="">
+  <img id="dojolegends" src="dojolegends.webp" alt="">
+  <img id="bossShears" src="bossShears.png" alt="">
+  <img id="bossWeapons" src="bossWeapons.png" alt="">
+  <img id="bossImpacts" src="bossImpacts.png" alt="">
+  <img id="spellAtlas" src="spellAtlas.webp" alt="">
+  <img id="strideAtlas" src="strideAtlas.webp" alt="">
+  <img id="echoCoins" src="echoCoins.webp" alt="">
+  <img id="rivalAtlas" src="rivalAtlas.webp" alt="">
+  <img id="evolvedArt" src="evolvedArt.webp" alt="">
+  <img id="realmLand" src="realmLand.webp" alt="">
+  <img id="realmCoins" src="realmCoins.webp" alt="">
+  <img id="foeAtlas" src="foeAtlas.webp" alt="">
+  <img id="arsenal" src="arsenal.webp" alt="">
+  <img id="ultraBeasts" src="ultraBeasts.webp" alt="">
+  <img id="ultraBursts" src="ultraBursts.webp" alt="">
+  <img id="realms0" src="realms0.webp" alt="">
+  <img id="realms1" src="realms1.webp" alt="">
+  <img id="realms2" src="realms2.webp" alt="">
+  <img id="realms3" src="realms3.webp" alt="">
+  <img id="realms4" src="realms4.webp" alt="">
+  <img id="cataclysm" src="cataclysm.webp" alt="">
+  <img id="celestials" src="celestials.webp" alt="">
+  <img id="wildGuardians" src="wildGuardians.webp" alt="">
+  <img id="awaken" src="awaken.webp" alt="">
+  <img id="relics" src="relics.webp" alt="">
+  <img id="fxSheet" src="fxSheet.webp" alt="">
+  <img id="insteps" src="insteps.webp" alt="">
+  <img id="cadence" src="cadence.webp" alt="">
+  <img id="sentinels" src="sentinels.webp" alt="">
+  <img id="terrain" src="terrain.webp" alt="">
+  <img id="punchBurstA" src="punchBurstA.webp" alt="">
+  <img id="punchBurstB" src="punchBurstB.webp" alt="">
+  <img id="dynastyA" src="dynastyA.webp" alt="">
+  <img id="dynastyB" src="dynastyB.webp" alt="">
+  <img id="dynastyC" src="dynastyC.webp" alt="">
+  <img id="dynastyD" src="dynastyD.webp" alt="">
+  <img id="dynastyIcons" src="dynastyIcons.webp" alt="">
+  <img id="wildHalls" src="wildHalls.webp" alt="">
+  <img id="wildChiefs" src="wildChiefs.webp" alt="">
+  <img id="wildForms" src="wildForms.webp" alt="">
+  <img id="wildFangs" src="wildFangs.webp" alt="">
+  <img id="wildWings" src="wildWings.webp" alt="">
+  <img id="wildGuards" src="wildGuards.webp" alt="">
+  <img id="wildRelics" src="wildRelics.webp" alt="">
+  <img id="halls" src="halls.webp" alt="">
+  <img id="castSheet" src="castSheet.webp" alt="">
+  <img id="gearSheet" src="gearSheet.webp" alt="">
+</div>
+<script>
+/* GAME */
+</script>
+
+</body>
+</html>
